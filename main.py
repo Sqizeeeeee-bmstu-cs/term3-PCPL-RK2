@@ -26,56 +26,51 @@ connections = [
 ]
 
 
-def main():
-    one_to_many = [
-        (d.name, d.salary, ap.name)
-        for ap in autoparks
-        for d in drivers
-        if d.autopark_id == ap.id
-    ]
-
-    many_to_many_temp = [
-        (ap.name, conn.driver_id)
-        for ap in autoparks
-        for conn in connections
-        if ap.id == conn.autopark_id
-    ]
-
-    many_to_many = [
-        (ap_name, d.name)
-        for ap_name, driver_id in many_to_many_temp
-        for d in drivers
-        if d.id == driver_id
-    ]
-
-    print('Задание Г1')
-    res_g1 = {
-        ap.name: [
-            driver_name
-            for driver_name, _, autopark_name in one_to_many
-            if autopark_name == ap.name
+def task_g1(autoparks, drivers):
+    return {
+        autopark.name: [
+            driver.name for driver in drivers if driver.autopark_id == autopark.id
         ]
-        for ap in autoparks
-        if ap.name.startswith('А')
+        for autopark in autoparks
+        if autopark.name.startswith('А')
     }
-    print(res_g1)
+
+
+def task_g2(autoparks, drivers):
+    result = []
+    for autopark in autoparks:
+        max_salary = max(
+            (driver.salary for driver in drivers if driver.autopark_id == autopark.id),
+            default=None,
+        )
+        if max_salary is not None:
+            result.append((autopark.name, max_salary))
+    return sorted(result, key=lambda item: item[1], reverse=True)
+
+
+def task_g3(autoparks, drivers, connections):
+    return sorted(
+        (
+            (autopark.name, driver.name)
+            for autopark in autoparks
+            for connection in connections
+            if connection.autopark_id == autopark.id
+            for driver in drivers
+            if driver.id == connection.driver_id
+        ),
+        key=lambda item: item[0],
+    )
+
+
+def main():
+    print('Задание Г1')
+    print(task_g1(autoparks, drivers))
 
     print('\nЗадание Г2')
-    res_g2 = sorted(
-        (
-            (ap.name, max(salary for _, salary, autopark_name in one_to_many
-                         if autopark_name == ap.name))
-            for ap in autoparks
-            if any(autopark_name == ap.name for _, _, autopark_name in one_to_many)
-        ),
-        key=lambda item: item[1],
-        reverse=True,
-    )
-    print(res_g2)
+    print(task_g2(autoparks, drivers))
 
     print('\nЗадание Г3')
-    res_g3 = sorted(many_to_many, key=lambda item: item[0])
-    print(res_g3)
+    print(task_g3(autoparks, drivers, connections))
 
 
 if __name__ == '__main__':
